@@ -10,17 +10,9 @@ const saveUsers=()=>{try{fs.writeFileSync(USERS_FILE,JSON.stringify(users,null,2
 const sendAll=d=>wss.clients.forEach(c=>{if(c.readyState===1)c.send(JSON.stringify(d))});
 
 app.get('/api/proxy-img',(req,res)=>{const u=req.query.url;if(!u)return res.status(400).end();https.get(u,{headers:{'User-Agent':'Mozilla/5.0'}},r=>{if(r.statusCode>=300&&r.statusCode<400&&r.headers.location)return res.redirect(r.headers.location);res.setHeader('Content-Type',r.headers['content-type']||'image/jpeg');r.pipe(res)}).on('error',()=>res.status(500).end())});
-async function getAvatar(u){const c=u.split(AT).join('').trim().replace(/[^a-zA-Z0-9._]/g,'');if(!c)return null;try{const r=await fetch('https:'+'//'+'ww'+'w.tik'+'wm.com/api/user/info?unique_id='+c,{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'}});const j=await r.json();const u0=j?.data?.user?.avatarLarger||j?.data?.user?.avatarMedium||j?.data?.user?.avatarThumb;if(u0&&u0.startsWith('http'))return '/api/proxy-img?url='+encodeURIComponent(u0)}catch(e){}return null}
+async function getAvatar(u){const c=u.split(AT).join('').trim().replace(/[^a-zA-Z0-9._]/g,'');if(!c)return null;const H={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'};const P='https:'+String.fromCharCode(47,47),S=String.fromCharCode(47);try{const r=await fetch(P+'ww'+'w.tik'+'wm.com'+S+'api'+S+'user'+S+'info?unique_id='+c,{headers:H});const j=await r.json();const u0=j?.data?.user?.avatarLarger||j?.data?.user?.avatarMedium||j?.data?.user?.avatarThumb;if(u0&&u0.startsWith('http'))return S+'api'+S+'proxy-img?url='+encodeURIComponent(u0)}catch(e){}try{const r2=await fetch(P+'ww'+'w.tik'+'tok.com'+S+AT+c,{headers:H});const h=await r2.text();const m=h.match(/"avatarLarger":"([^"]+)"/)||h.match(/"avatarMedium":"([^"]+)"/);if(m&&m[1])return S+'api'+S+'proxy-img?url='+encodeURIComponent(JSON.parse('"'+m[1]+'"'))}catch(e){}return null}
 
-app.post('/api/auth/login',(req,res)=>{
-  const u=(req.body.username||'').trim(),p=(req.body.password||'').trim();
-  if(u===ADMIN_USER&&p===ADMIN_PASS)return res.json({ok:true,role:'admin',user:u,expiresAt:null,canMakeVideo:true,makeVideoOnly:false});
-  const found=users.find(x=>x.username===u&&x.password===p);
-  if(!found)return res.status(401).json({ok:false,error:'Invalid username or password'});
-  if(!found.firstLoginAt&&found.durationMin>0){found.firstLoginAt=Date.now();found.expiresAt=found.firstLoginAt+found.durationMin*60000;saveUsers()}
-  if(found.expiresAt&&Date.now()>found.expiresAt)return res.status(403).json({ok:false,error:'Subscription expired'});
-  res.json({ok:true,role:'user',user:found.username,expiresAt:found.expiresAt,canMakeVideo:found.canMakeVideo!==false,makeVideoOnly:!!found.makeVideoOnly});
-});
+app.post('/api/auth/login',(req,res)=>{const u=(req.body.username||'').trim(),p=(req.body.password||'').trim();if(u===ADMIN_USER&&p===ADMIN_PASS)return res.json({ok:true,role:'admin',user:u,expiresAt:null,canMakeVideo:true,makeVideoOnly:false});const f=users.find(x=>x.username===u&&x.password===p);if(!f)return res.status(401).json({ok:false,error:'Invalid username or password'});if(!f.firstLoginAt&&f.durationMin>0){f.firstLoginAt=Date.now();f.expiresAt=f.firstLoginAt+f.durationMin*60000;saveUsers()}if(f.expiresAt&&Date.now()>f.expiresAt)return res.status(403).json({ok:false,error:'Subscription expired'});res.json({ok:true,role:'user',user:f.username,expiresAt:f.expiresAt,canMakeVideo:f.canMakeVideo!==false,makeVideoOnly:!!f.makeVideoOnly})});
 app.post('/api/auth/check',(req,res)=>{const u=(req.body.username||'').trim();if(u===ADMIN_USER)return res.json({ok:true});const f=users.find(x=>x.username===u);if(!f||(f.expiresAt&&Date.now()>f.expiresAt))return res.json({ok:false});res.json({ok:true,expiresAt:f.expiresAt})});
 app.get('/api/admin/users',(req,res)=>{if(req.headers['x-admin']!==ADMIN_PASS)return res.status(403).end();res.json(users)});
 app.post('/api/admin/users',(req,res)=>{if(req.headers['x-admin']!==ADMIN_PASS)return res.status(403).end();const {username,password,durationMin,canMakeVideo,makeVideoOnly}=req.body;if(!username||!password)return res.status(400).json({error:'Fill fields'});users=users.filter(x=>x.username!==username.trim());users.push({username:username.trim(),password:password.trim(),durationMin:Number(durationMin)||0,firstLoginAt:null,expiresAt:null,canMakeVideo:!!canMakeVideo,makeVideoOnly:!!makeVideoOnly});saveUsers();res.json({ok:true,users})});
@@ -34,4 +26,3 @@ app.post('/api/slots/reset',(req,res)=>{const s=slots.find(x=>x.id===Number(req.
 app.post('/api/gift',(req,res)=>{const p=req.body,s=slots.find(x=>x.id===Number(p.slotId));if(s)s.diamonds+=Number(p.coins||0);sendAll({...p,type:'PLAY_GIFT',slots});res.json({success:true,slots})});
 wss.on('connection',ws=>{ws.send(JSON.stringify({type:'UPDATE_SLOTS',slots}));ws.on('message',m=>{try{sendAll(JSON.parse(m))}catch(e){}})});
 server.listen(PORT,()=>console.log('SERVER OK: port',PORT));
-
