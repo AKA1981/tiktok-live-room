@@ -1,0 +1,27 @@
+﻿<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Host Stage</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#0b0c10;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
+.frame{width:370px;height:740px;background:#0c0d12;border:1px solid #2b2d36;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;padding-top:105px;position:relative}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px;height:330px;position:relative;z-index:6}
+.host{background:#181a20;border-radius:10px;position:relative;overflow:hidden;border:2px solid #38bdf8;box-shadow:0 0 12px rgba(56,189,248,.65);transition:.25s}.host.glow{border-color:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,.95),inset 0 0 14px rgba(56,189,248,.55)}
+.host img,.host video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;display:none;z-index:1}
+.hbadge{position:absolute;top:7px;left:7px;background:rgba(15,17,22,.6);padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;color:#f3f4f6;z-index:10;pointer-events:none}
+.hname{position:absolute;bottom:7px;left:8px;font-size:11.5px;font-weight:700;color:#fff;z-index:10;text-shadow:0 1px 3px rgba(0,0,0,.95);max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.guests{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:4px}
+.seat{background:rgba(27,29,36,.85);border-radius:8px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,255,255,.14);transform:translateZ(0)}
+.seat.flash{border-color:#facc15;box-shadow:0 0 15px rgba(250,204,21,.7)}.emp{color:#d1d5db;font-size:11px;text-align:center}.emp b{display:block;font-size:18px;line-height:18px;font-weight:400}
+.coins{position:absolute;top:4px;left:4px;background:rgba(15,17,22,.65);padding:2px 6px 2px 3px;border-radius:10px;font-size:10px;font-weight:700;z-index:2;display:flex;align-items:center;gap:3px}
+.dot{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle,#fff 25%,#22d3ee 32%,#0891b2 100%)}
+.av{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#ec4899,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:bold;margin-top:2px;image-rendering:-webkit-optimize-contrast}
+.bot{position:absolute;bottom:4px;left:5px;right:4px;display:flex;align-items:center;justify-content:space-between;gap:2px;z-index:2}.uw{display:flex;align-items:center;gap:3px;min-width:0;flex:1}
+.un{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.pl{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.22);font-size:11px;line-height:13px;text-align:center;flex-shrink:0;font-weight:700}
+.mc{width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bokeh{position:absolute;inset:0;overflow:hidden;z-index:4;pointer-events:none;mix-blend-mode:screen;opacity:.55}
+#bimg,#bvid{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}#bimg{display:none}#bvid{display:block}
+.fx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}.fx.edit{z-index:12;pointer-events:auto;cursor:grab;outline:2px dashed #38bdf8;background:rgba(56,189,248,.06)}
+#vid,#cv{width:100%;height:100%;position:absolute;inset:0;display:none;object-fit:contain;pointer-events:none}#vid.full,#cv.full{object-fit:cover!important}.blk{mix-blend-mode:screen}
+</style></head><body><div class="frame"><div class="main"><div class="grid">
+<div class="host" id="hbox"><div class="hbadge">Host</div><div class="hname" id="hname">ozeiasantonio241</div><img id="himg"><video id="hvid" autoplay loop muted playsinline></video><video id="hcam" autoplay playsinline muted></video></div>
+<div class="guests" id="gg"><div class="seat" id="s1"></div><div class="seat" id="s2"></div><div class="seat" id="s3"></div><div class="seat" id="s4"></div><div class="seat" id="s5"></div><div class="seat" id="s6"></div><div class="seat" id="s7"></div><div class="seat" id="s8"></div></div>
+</div><div class="bokeh"><img id="bimg"><video id="bvid" src="/bg_loop.mp4" autoplay loop muted playsinline></video></div><div class="fx" id="fxbox"><video id="vid" playsinline></video><canvas id="cv"></canvas></div></div></div>
+<script src="/stage.js"></script></body></html>

@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Secure Access</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{min-height:100vh;display:flex;justify-content:center;align-items:center;background:#12131a;color:#f3f4f6;text-align:center}
+.card{width:380px;background:#171921;border:1px solid #2a2e3d;border-radius:16px;padding:28px;box-shadow:0 20px 50px #000}
+input,select{width:100%;background:#11131a;border:1px solid #2a2e3d;border-radius:8px;padding:10px;color:#fff;margin:6px 0 12px}
+.btn{width:100%;padding:10px;border-radius:8px;border:1px solid #3b82f6;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}
+.pill{padding:10px 14px;border-radius:10px;border:1px solid #353b4d;background:#1f222e;color:#fff;cursor:pointer;margin:4px}
+table{width:100%;font-size:12px;margin-top:12px;border-collapse:collapse}
+th,td{padding:6px;border-bottom:1px solid #252836;text-align:left}
+</style></head><body>
+<div class="card" id="vL">
+  <h2>Secure Access</h2>
+  <p style="font-size:12px;color:#9ca3af;margin:8px 0 14px">Enter credentials to unlock access</p>
+  <input id="u" placeholder="Username">
+  <input id="p" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
+  <div id="err" style="color:#f87171;font-size:12px;margin-bottom:8px"></div>
+  <button class="btn" onclick="login()">Log in</button>
+</div>
+<div class="card" id="vD" style="display:none;width:460px">
+  <h2 id="wt">Welcome</h2>
+  <div id="tm" style="color:#4ade80;font-size:12px;margin:8px 0 14px"></div>
+  <div id="btns"></div><br>
+  <button class="pill" onclick="logout()">Logout</button>
+</div>
+<div class="card" id="vA" style="display:none;width:640px;max-width:95vw">
+  <h2>Admin Panel</h2>
+  <div style="display:flex;gap:6px;margin:10px 0">
+    <input id="cu" placeholder="User"><input id="cp" placeholder="Pass">
+    <select id="cd"><option value="30">30m</option><option value="1440">1d</option><option value="43200">30d</option><option value="0">∞</option></select>
+    <button class="btn" style="width:auto" onclick="addU()">Add</button>
+  </div>
+  <table><tbody id="tb"></tbody></table><br>
+  <button class="pill" onclick="vA.style.display='none';vD.style.display='block'">Close</button>
+</div>
+<script>
+let s=null,i=null;
+async function login(){
+  const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.value,password:p.value})}),d=await r.json();
+  if(!d.ok){err.textContent=d.error||'Error';return}
+  s={...d,pass:p.value};localStorage.setItem('sess',JSON.stringify(s));show();
+}
+function show(){
+  vL.style.display='none';vD.style.display='block';wt.textContent='Welcome @'+s.user;
+  let b='<button class="pill" style="background:#2563eb" onclick="window.open(\'/overlay.html\',\'h\',\'resizable=1,width=390,height=780\')">Open Mode 1 (Host)</button><button class="pill" onclick="window.open(\'/remote.html\',\'r\',\'width=760,height=880\')">Open Mode 2 (Remote)</button>';
+  if(s.role==='admin')b+='<button class="pill" style="background:#7c3aed" onclick="openA()">Admin Panel</button>';
+  btns.innerHTML=b;if(i)clearInterval(i);
+  if(!s.expiresAt){tm.textContent='Time left: Unlimited';return}
+  i=setInterval(()=>{const l=Math.max(0,s.expiresAt-Date.now());if(l<=0){logout();return}tm.textContent='Time left: '+Math.floor(l/60000)+'m '+Math.floor((l%60000)/1000)+'s'},1000);
+}
+function logout(){if(i)clearInterval(i);localStorage.removeItem('sess');s=null;vD.style.display='none';vL.style.display='block'}
+async function openA(){vD.style.display='none';vA.style.display='block';load()}
+async function load(){const l=await(await fetch('/api/admin/users',{headers:{'x-admin':s.pass}})).json();tb.innerHTML=l.map(x=>'<tr><td>'+x.username+'</td><td>'+x.password+'</td><td>'+(x.durationMin?x.durationMin+'m':'∞')+'</td><td><button onclick="del(\''+x.username+'\')">✖</button></td></tr>').join('')}
+async function addU(){await fetch('/api/admin/users',{method:'POST',headers:{'Content-Type':'application/json','x-admin':s.pass},body:JSON.stringify({username:cu.value,password:cp.value,durationMin:cd.value,canMakeVideo:true})});cu.value='';cp.value='';load()}
+async function del(u){await fetch('/api/admin/users/'+encodeURIComponent(u),{method:'DELETE',headers:{'x-admin':s.pass}});load()}
+try{const c=JSON.parse(localStorage.getItem('sess'));if(c&&c.user){s=c;show()}}catch(e){}
+</script></body></html>
