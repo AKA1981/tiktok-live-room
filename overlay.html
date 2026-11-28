@@ -11,11 +11,11 @@
 .seat.flash{border-color:#facc15;box-shadow:0 0 15px rgba(250,204,21,.7)}.emp{color:#d1d5db;font-size:11px;text-align:center}.emp b{display:block;font-size:18px;line-height:18px;font-weight:400}
 .coins{position:absolute;top:4px;left:4px;background:rgba(15,17,22,.65);padding:2px 6px 2px 3px;border-radius:10px;font-size:10px;font-weight:700;z-index:2;display:flex;align-items:center;gap:3px}
 .dot{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle,#fff 25%,#22d3ee 32%,#0891b2 100%)}
-.av{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#ec4899,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:bold;margin-top:2px;image-rendering:-webkit-optimize-contrast}
-.bot{position:absolute;bottom:4px;left:5px;right:4px;display:flex;align-items:center;justify-content:space-between;gap:2px;z-index:2}.uw{display:flex;align-items:center;gap:3px;min-width:0;flex:1}
-.un{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
-.pl{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.22);font-size:11px;line-height:13px;text-align:center;flex-shrink:0;font-weight:700}
-.mc{width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.av{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.25);background:linear-gradient(135deg,#ec4899,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;margin-top:-5px;image-rendering:-webkit-optimize-contrast}
+.bot{position:absolute;bottom:4px;left:4px;right:4px;display:flex;align-items:center;justify-content:space-between;gap:3px;z-index:2}.uw{display:flex;align-items:center;gap:4px;min-width:0;background:rgba(0,0,0,.38);padding:2px 5px 2px 6px;border-radius:10px;max-width:calc(100% - 21px)}
+.un{font-size:10.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:9px;line-height:12px;text-align:center;flex-shrink:0;font-weight:700}
+.mc{width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .bokeh{position:absolute;inset:0;overflow:hidden;z-index:4;pointer-events:none;mix-blend-mode:screen;opacity:.55}
 #bimg,#bvid{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}#bimg{display:none}#bvid{display:block}
 .fx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:visible}.fx.edit{z-index:12;pointer-events:auto;cursor:grab;outline:2px dashed #38bdf8;background:rgba(56,189,248,.06)}
@@ -25,6 +25,7 @@
 <div class="guests" id="gg"><div class="seat" id="s1"></div><div class="seat" id="s2"></div><div class="seat" id="s3"></div><div class="seat" id="s4"></div><div class="seat" id="s5"></div><div class="seat" id="s6"></div><div class="seat" id="s7"></div><div class="seat" id="s8"></div></div>
 </div><div class="bokeh"><img id="bimg"><video id="bvid" src="/bg_loop.mp4" oncanplay="this.play()" autoplay loop muted playsinline></video></div><div class="fx" id="fxbox"><video id="vid" playsinline></video><canvas id="cv"></canvas></div></div></div>
 <script src="/stage.js"></script></body></html>
+
 
 
 
