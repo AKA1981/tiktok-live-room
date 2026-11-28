@@ -16,6 +16,11 @@ document.addEventListener('click',e=>{const t=(e.target.textContent||'').trim();
 if(el('ttUser'))el('ttUser').addEventListener('input',function(){cmd({type:'SET_HOST_NAME',name:this.value})});
 loadVids();renderGifts();refresh();
 document.addEventListener('input',e=>{if(e.target&&e.target.tagName==='INPUT'&&!e.target.id.startsWith('in')){const v=e.target.value.split(AT).join('').trim();try{localStorage.setItem('h_name',v)}catch(x){}cmd({type:'SET_HOST_NAME',name:v})}});
-
-
+function pickFile(acc,cb){const i=document.createElement('input');i.type='file';i.accept=acc;i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(f,r.result);r.readAsDataURL(f)};i.click()}
+document.addEventListener('click',e=>{
+  const t=(e.target.textContent||'').trim();
+  if(t.startsWith('Upload BG Tool')){pickFile('image/*,video/*',(f,data)=>{if(f.type.startsWith('video/')){post('/api/host-video',{target:'bg',data,ext:f.name.split('.').pop()||'mp4'})}else{cmd({type:'SET_BG_IMG',data})}})}
+  if(t.includes('Host Video')||t.includes('bg_loop')){const isBg=t.includes('bg_loop');pickFile('video/*',(f,data)=>post('/api/host-video',{target:isBg?'bg':'host',data,ext:f.name.split('.').pop()||'mp4'}))}
+  if(t.includes('Host Photo')||t.includes('Host Image')){pickFile('image/*',(f,data)=>cmd({type:'SET_HOST_IMG',data}))}
+});
 
