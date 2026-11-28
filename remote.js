@@ -23,4 +23,19 @@ document.addEventListener('click',e=>{
   if(t.includes('Host Video')||t.includes('bg_loop')){const isBg=t.includes('bg_loop');pickFile('video/*',(f,data)=>post('/api/host-video',{target:isBg?'bg':'host',data,ext:f.name.split('.').pop()||'mp4'}))}
   if(t.includes('Host Photo')||t.includes('Host Image')){pickFile('image/*',(f,data)=>cmd({type:'SET_HOST_IMG',data}))}
 });
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(btn&&(btn.textContent||'').includes('Decorate')){
+    let p=el('decPanel');
+    if(!p){
+      p=document.createElement('div');
+      p.id='decPanel';
+      p.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding:8px;background:#161923;border:1px solid #2e3346;border-radius:8px;width:100%';
+      p.innerHTML='<button type="button" style="background:#2563eb;border:none;color:#fff;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px">🖼 Host Photo</button><button type="button" style="background:#7c3aed;border:none;color:#fff;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px">🎬 Host Video</button><button type="button" style="background:#7f1d1d;border:none;color:#fff;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px">Cam: Off</button>';
+      btn.parentNode.appendChild(p);
+    }else{
+      p.style.display=p.style.display==='none'?'flex':'none';
+    }
+  }
+});
 
