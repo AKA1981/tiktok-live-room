@@ -1,5 +1,5 @@
 ﻿const el=id=>document.getElementById(id),AT=String.fromCharCode(64),bc=new BroadcastChannel('tiktok_mode2_channel');
-const GIFTS=[{n:'Rose',k:'rose',c:1,e:'🌹'},{n:'GG',k:'gg',c:1,e:'🎮'},{n:'Finger Heart',k:'flame',c:5,e:'🫰'},{n:'Mini Speaker',k:'mini',c:1,e:'🔊'},{n:'Cap',k:'cap',c:99,e:'🧢'},{n:'Doughnut',k:'doughnut',c:30,e:'🍩'},{n:'Corgi',k:'corgi',c:299,e:'🐕'},{n:'Money Gun',k:'money_gun',c:500,e:'💸'},{n:'Galaxy',k:'galaxy',c:1000,e:'🌌'},{n:'Sports Car',k:'sports_car',c:7000,e:'🏎️'},{n:'Lion',k:'lion2',c:29999,e:'🦁'},{n:'Lion 2',k:'lion2',c:29999,e:'🦁'},{n:'Universe',k:'universe',c:44999,e:'🪐'}];
+const GIFTS=[{n:'Rose',k:'rose',c:1,e:'🌹'},{n:'GG',k:'gg',c:1,e:'🎮'},{n:'Finger Heart',k:'flame',c:5,e:'🫰'},{n:'Mini Speaker',k:'mini',c:1,e:'🔊'},{n:'Cap',k:'cap',c:99,e:'🧢'},{n:'Doughnut',k:'doughnut',c:30,e:'🍩'},{n:'Corgi',k:'corgi',c:299,e:'🐕'},{n:'Money Gun',k:'money_gun',c:500,e:'💸'},{n:'Galaxy',k:'galaxy',c:1000,e:'🌌'},{n:'Sports Car',k:'sports_car',c:7000,e:'🏎️'},{n:'Lion',k:'lion',c:29999,e:'🦁'},{n:'Lion 2',k:'lion2',c:29999,e:'🦁'},{n:'Universe',k:'universe',c:44999,e:'🪐'}];
 let vids=[],selSlot=1,bgMode='black',edMode=0,autoTmr=null,w=null;
 (function conn(){w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);w.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.slots)renderSlots(m.slots)}catch(x){}};w.onclose=()=>setTimeout(conn,2000)})();
 function cmd(o){bc.postMessage(o);if(w&&w.readyState===1)w.send(JSON.stringify(o));fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(()=>{})}
@@ -38,5 +38,6 @@ document.addEventListener('click',e=>{
     }
   }
 });
+
 
 
