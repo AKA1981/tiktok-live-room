@@ -23,8 +23,9 @@
 </style></head><body><div class="frame"><div class="main"><div class="grid">
 <div class="host" id="hbox"><div class="hbadge">Host</div><div class="hname" id="hname"></div><img id="himg"><video id="hvid" autoplay loop muted playsinline></video><video id="hcam" autoplay playsinline muted></video></div>
 <div class="guests" id="gg"><div class="seat" id="s1"></div><div class="seat" id="s2"></div><div class="seat" id="s3"></div><div class="seat" id="s4"></div><div class="seat" id="s5"></div><div class="seat" id="s6"></div><div class="seat" id="s7"></div><div class="seat" id="s8"></div></div>
-</div><div class="bokeh"><img id="bimg"><video id="bvid" src="/bg_loop.mp4" autoplay loop muted playsinline></video></div><div class="fx" id="fxbox"><video id="vid" playsinline></video><canvas id="cv"></canvas></div></div></div>
+</div><div class="bokeh"><img id="bimg"><video id="bvid" src="/bg_loop.mp4" oncanplay="this.play()" autoplay loop muted playsinline></video></div><div class="fx" id="fxbox"><video id="vid" playsinline></video><canvas id="cv"></canvas></div></div></div>
 <script src="/stage.js"></script></body></html>
+
 
 
 
