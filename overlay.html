@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang="ru"><head><script>(function(){try{const s=JSON.parse(sessionStorage.getItem("sess")||localStorage.getItem("sess")||"null");if(!s||!s.user||(s.expiresAt&&Date.now()>s.expiresAt)){location.href="/index.html";return}if(s.expiresAt)setInterval(()=>{if(Date.now()>s.expiresAt)location.href="/index.html"},2000)}catch(e){location.href="/index.html"}})();</script><meta charset="UTF-8"><title>Host Stage</title><style>
+﻿<!DOCTYPE html><html lang="ru"><head><script>(function(){try{history.replaceState(null,"","/");const kick=()=>{sessionStorage.removeItem("sess");localStorage.removeItem("sess");if(window.opener&&!window.opener.closed){window.close()}location.replace("/")};const s=JSON.parse(sessionStorage.getItem("sess")||localStorage.getItem("sess")||"null");if(!s||!s.user||(s.expiresAt&&Date.now()>s.expiresAt)){kick();return}if(s.expiresAt)setInterval(()=>{if(Date.now()>s.expiresAt)kick()},1500);setInterval(async()=>{try{const r=await fetch("/api/auth/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:s.user})});const d=await r.json();if(!d.ok)kick()}catch(e){}},15000)}catch(e){location.replace("/")}})();</script><meta charset="UTF-8"><title>Host Stage</title><style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#0b0c10;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
 .frame{width:370px;height:740px;background:#0c0d12;border:1px solid #2b2d36;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .main{flex:1;display:flex;flex-direction:column;padding-top:105px;position:relative}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px;height:330px;position:relative;z-index:6}
@@ -25,4 +25,5 @@
 <div class="guests" id="gg"><div class="seat" id="s1"></div><div class="seat" id="s2"></div><div class="seat" id="s3"></div><div class="seat" id="s4"></div><div class="seat" id="s5"></div><div class="seat" id="s6"></div><div class="seat" id="s7"></div><div class="seat" id="s8"></div></div>
 </div><div class="bokeh"><img id="bimg"><video id="bvid" src="/bg_loop.mp4" autoplay loop muted playsinline></video></div><div class="fx" id="fxbox"><video id="vid" playsinline></video><canvas id="cv"></canvas></div></div></div>
 <script src="/stage.js"></script></body></html>
+
 

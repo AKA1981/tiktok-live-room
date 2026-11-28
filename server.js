@@ -18,6 +18,7 @@ app.post('/api/auth/login',(req,res)=>{
   if(found.expiresAt&&Date.now()>found.expiresAt)return res.status(403).json({ok:false,error:'Subscription expired'});
   res.json({ok:true,role:'user',user:found.username,expiresAt:found.expiresAt,canMakeVideo:found.canMakeVideo!==false,makeVideoOnly:!!found.makeVideoOnly});
 });
+app.post('/api/auth/check',(req,res)=>{const u=(req.body.username||'').trim();if(u===ADMIN_USER)return res.json({ok:true});const f=users.find(x=>x.username===u);if(!f||(f.expiresAt&&Date.now()>f.expiresAt))return res.json({ok:false});res.json({ok:true,expiresAt:f.expiresAt})});
 app.get('/api/admin/users',(req,res)=>{if(req.headers['x-admin']!==ADMIN_PASS)return res.status(403).end();res.json(users)});
 app.post('/api/admin/users',(req,res)=>{if(req.headers['x-admin']!==ADMIN_PASS)return res.status(403).end();const {username,password,durationMin,canMakeVideo,makeVideoOnly}=req.body;if(!username||!password)return res.status(400).json({error:'Fill fields'});users=users.filter(x=>x.username!==username.trim());users.push({username:username.trim(),password:password.trim(),durationMin:Number(durationMin)||0,firstLoginAt:null,expiresAt:null,canMakeVideo:!!canMakeVideo,makeVideoOnly:!!makeVideoOnly});saveUsers();res.json({ok:true,users})});
 app.delete('/api/admin/users/:u',(req,res)=>{if(req.headers['x-admin']!==ADMIN_PASS)return res.status(403).end();users=users.filter(x=>x.username!==req.params.u);saveUsers();res.json({ok:true,users})});
@@ -30,3 +31,4 @@ app.post('/api/slots/reset',(req,res)=>{const s=slots.find(x=>x.id===Number(req.
 app.post('/api/gift',(req,res)=>{const p=req.body,s=slots.find(x=>x.id===Number(p.slotId));if(s)s.diamonds+=Number(p.coins||0);sendAll({...p,type:'PLAY_GIFT',slots});res.json({success:true,slots})});
 wss.on('connection',ws=>{ws.send(JSON.stringify({type:'UPDATE_SLOTS',slots}));ws.on('message',m=>{try{sendAll(JSON.parse(m))}catch(e){}})});
 server.listen(PORT,()=>console.log('SERVER OK: port',PORT));
+
