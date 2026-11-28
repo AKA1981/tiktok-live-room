@@ -37,7 +37,7 @@ let s=null,i=null;
 async function login(){
   const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.value,password:p.value})}),d=await r.json();
   if(!d.ok){err.textContent=d.error||'Error';return}
-  s={...d,pass:p.value};localStorage.setItem('sess',JSON.stringify(s));show();
+  s={...d,pass:p.value};sessionStorage.setItem('sess',JSON.stringify(s));show();
 }
 function show(){
   vL.style.display='none';vD.style.display='block';wt.textContent='Welcome @'+s.user;
@@ -47,10 +47,11 @@ function show(){
   if(!s.expiresAt){tm.textContent='Time left: Unlimited';return}
   i=setInterval(()=>{const l=Math.max(0,s.expiresAt-Date.now());if(l<=0){logout();return}tm.textContent='Time left: '+Math.floor(l/60000)+'m '+Math.floor((l%60000)/1000)+'s'},1000);
 }
-function logout(){if(i)clearInterval(i);localStorage.removeItem('sess');s=null;vD.style.display='none';vL.style.display='block'}
+function logout(){if(i)clearInterval(i);sessionStorage.removeItem('sess');s=null;vD.style.display='none';vL.style.display='block'}
 async function openA(){vD.style.display='none';vA.style.display='block';load()}
 async function load(){const l=await(await fetch('/api/admin/users',{headers:{'x-admin':s.pass}})).json();tb.innerHTML=l.map(x=>'<tr><td>'+x.username+'</td><td>'+x.password+'</td><td>'+(x.durationMin?x.durationMin+'m':'∞')+'</td><td><button onclick="del(\''+x.username+'\')">✖</button></td></tr>').join('')}
 async function addU(){await fetch('/api/admin/users',{method:'POST',headers:{'Content-Type':'application/json','x-admin':s.pass},body:JSON.stringify({username:cu.value,password:cp.value,durationMin:cd.value,canMakeVideo:true})});cu.value='';cp.value='';load()}
 async function del(u){await fetch('/api/admin/users/'+encodeURIComponent(u),{method:'DELETE',headers:{'x-admin':s.pass}});load()}
-try{const c=JSON.parse(localStorage.getItem('sess'));if(c&&c.user){s=c;show()}}catch(e){}
+try{const c=JSON.parse(sessionStorage.getItem('sess'));if(c&&c.user){s=c;show()}}catch(e){}
 </script></body></html>
+
