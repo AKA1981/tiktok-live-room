@@ -10,7 +10,7 @@ const saveUsers=()=>{try{fs.writeFileSync(USERS_FILE,JSON.stringify(users,null,2
 const sendAll=d=>wss.clients.forEach(c=>{if(c.readyState===1)c.send(JSON.stringify(d))});
 
 app.get('/api/proxy-img',(req,res)=>{const u=req.query.url;if(!u)return res.status(400).end();https.get(u,{headers:{'User-Agent':'Mozilla/5.0'}},r=>{if(r.statusCode>=300&&r.statusCode<400&&r.headers.location)return res.redirect(r.headers.location);res.setHeader('Content-Type',r.headers['content-type']||'image/jpeg');r.pipe(res)}).on('error',()=>res.status(500).end())});
-async function getAvatar(u){const c=u.split(AT).join('').trim().replace(/[^a-zA-Z0-9._]/g,'');if(!c)return null;try{const r=await fetch('https:'+'//'+'ww'+'w.tik'+'wm.com/api/user/info?unique_id='+c);const j=await r.json();const u0=j?.data?.user?.avatarLarger||j?.data?.user?.avatarMedium||j?.data?.user?.avatarThumb;if(u0&&u0.startsWith('http'))return '/api/proxy-img?url='+encodeURIComponent(u0)}catch(e){}return null}
+async function getAvatar(u){const c=u.split(AT).join('').trim().replace(/[^a-zA-Z0-9._]/g,'');if(!c)return null;try{const r=await fetch('https:'+'//'+'ww'+'w.tik'+'wm.com/api/user/info?unique_id='+c,{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'}});const j=await r.json();const u0=j?.data?.user?.avatarLarger||j?.data?.user?.avatarMedium||j?.data?.user?.avatarThumb;if(u0&&u0.startsWith('http'))return '/api/proxy-img?url='+encodeURIComponent(u0)}catch(e){}return null}
 
 app.post('/api/auth/login',(req,res)=>{
   const u=(req.body.username||'').trim(),p=(req.body.password||'').trim();
