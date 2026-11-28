@@ -15,5 +15,12 @@ async function refresh(){try{renderSlots(await(await fetch('/api/slots')).json()
 document.addEventListener('click',e=>{const t=(e.target.textContent||'').trim();if(t.startsWith('Start host camera'))cmd({type:'START_CAM'});if(t.startsWith('Cam: Off'))cmd({type:'CLR_HOST_IMG'});if(t.startsWith('Clear BG'))cmd({type:'CLR_BG_IMG'});if(t.startsWith('Open host tab'))window.open('/overlay.html','HostStage','width=390,height=780');if(t.startsWith('Edit Move')){edMode=edMode?0:1;e.target.textContent='Edit Move: '+(edMode?'On':'Off');cmd({type:'SET_EDIT',on:edMode})}if(t.startsWith('Transparent BG')){bgMode=bgMode==='black'?'green':'black';e.target.textContent='Transparent BG: '+(bgMode==='green'?'On':'Off')}if(t.startsWith('Refresh MP4'))loadVids();if(t.startsWith('Start Detect')){const u=el('ttUser')?.value||'';cmd({type:'SET_HOST_NAME',name:u});post('/api/tiktok/connect',{username:u})}if(t.startsWith('Stop Detect'))post('/api/tiktok/disconnect',{});if(t.startsWith('Auto Gift:')){if(autoTmr){clearInterval(autoTmr);autoTmr=null;e.target.textContent='Auto Gift: Off'}else{e.target.textContent='Auto Gift: On';autoTmr=setInterval(()=>sendGift(GIFTS[Math.floor(Math.random()*GIFTS.length)]),1200)}}});
 if(el('ttUser'))el('ttUser').addEventListener('input',function(){cmd({type:'SET_HOST_NAME',name:this.value})});
 loadVids();renderGifts();refresh();
-
+setTimeout(()=>{
+  const inp=[...document.querySelectorAll('input')].find(x=>!x.id.startsWith('in')&&(x.placeholder||'').includes('username'));
+  if(inp){
+    const sync=()=>{const v=inp.value.split(AT).join('').trim();try{localStorage.setItem('h_name',v)}catch(e){}cmd({type:'SET_HOST_NAME',name:v})};
+    inp.addEventListener('input',sync);
+    if(inp.value)sync();
+  }
+},300);
 
