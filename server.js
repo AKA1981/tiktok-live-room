@@ -26,9 +26,13 @@ app.get('/api/videos',(req,res)=>{const d=path.join(__dirname,'gifts_video');res
 app.get('/api/slots',(req,res)=>res.json(slots));
 app.post('/api/cmd',(req,res)=>{sendAll(req.body);res.json({ok:true})});
 app.post('/api/host-video',(req,res)=>{try{const b64=(req.body.data||'').split(',').pop(),ext=(req.body.ext||'mp4').replace(/[^a-z0-9]/gi,'')||'mp4',fname=(req.body.target==='bg'?'bg_loop.':'host_loop.')+ext;fs.writeFileSync(path.join(__dirname,fname),Buffer.from(b64,'base64'));const url='/'+fname+'?v='+Date.now();sendAll({type:req.body.target==='bg'?'SET_BG_VID':'SET_HOST_VID',url});res.json({ok:true,url})}catch(e){res.status(500).json({ok:false})}});
-app.post('/api/slots/seat',(req,res)=>{const s=slots.find(x=>x.id===Number(req.body.slotId));if(!s)return res.status(400).json({error:'No slot'});const c=(req.body.username||'').split(AT).join('').trim();s.user=c?AT+c:null;if(req.body.customAvatar)s.avatar=req.body.customAvatar;else if(!c)s.avatar=null;sendAll({type:'UPDATE_SLOTS',slots});res.json({success:true,slots})});
+const https=require('https');
+app.get('/api/proxy-img',(req,res)=>{const u=req.query.url;if(!u)return res.status(400).end();https.get(u,{headers:{'User-Agent':'Mozilla/5.0'}},r=>{if(r.statusCode>=300&&r.statusCode<400&&r.headers.location)return res.redirect(r.headers.location);res.setHeader('Content-Type',r.headers['content-type']||'image/jpeg');r.pipe(res)}).on('error',()=>res.status(500).end())});
+async function getAvatar(u){const c=u.split(AT).join('').trim().replace(/[^a-zA-Z0-9._]/g,'');if(!c)return null;try{const r=await fetch('https://tikwm.com);const j=await r.json();const u0=j?.data?.user?.avatarLarger||j?.data?.user?.avatarMedium||j?.data?.user?.avatarThumb;if(u0&&u0.startsWith('http'))return '/api/proxy-img?url='+encodeURIComponent(u0)}catch(e){}return null}
+app.post('/api/slots/seat',async(req,res)=>{const s=slots.find(x=>x.id===Number(req.body.slotId));if(!s)return res.status(400).json({error:'No slot'});const c=(req.body.username||'').split(AT).join('').trim();s.user=c?AT+c:null;if(req.body.customAvatar)s.avatar=req.body.customAvatar;else if(c)s.avatar=await getAvatar(c);else s.avatar=null;sendAll({type:'UPDATE_SLOTS',slots});res.json({success:true,slots})});
 app.post('/api/slots/reset',(req,res)=>{const s=slots.find(x=>x.id===Number(req.body.slotId));if(s){s.user=null;s.avatar=null;s.diamonds=0}sendAll({type:'UPDATE_SLOTS',slots});res.json({success:true,slots})});
 app.post('/api/gift',(req,res)=>{const p=req.body,s=slots.find(x=>x.id===Number(p.slotId));if(s)s.diamonds+=Number(p.coins||0);sendAll({...p,type:'PLAY_GIFT',slots});res.json({success:true,slots})});
 wss.on('connection',ws=>{ws.send(JSON.stringify({type:'UPDATE_SLOTS',slots}));ws.on('message',m=>{try{sendAll(JSON.parse(m))}catch(e){}})});
 server.listen(PORT,()=>console.log('SERVER OK: port',PORT));
+
 
