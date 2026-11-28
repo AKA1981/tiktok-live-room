@@ -41,7 +41,7 @@ async function login(){
 }
 function show(){
   vL.style.display='none';vD.style.display='block';wt.textContent='Welcome @'+s.user;
-  let b='<button class="pill" style="background:#2563eb" onclick="window.open(\'/overlay.html\',\'h\',\'resizable=1,width=390,height=780\')">Open Mode 1 (Host)</button><button class="pill" onclick="window.open(\'/remote.html\',\'r\',\'width=760,height=880\')">Open Mode 2 (Remote)</button>';
+  let b='<button class="pill" style="background:#2563eb" onclick="window.open(\'/overlay.html\',\'h\',\'popup=yes,location=no,toolbar=no,menubar=no,resizable=1,width=390,height=780\')">Open Mode 1 (Host)</button><button class="pill" onclick="window.open(\'/remote.html\',\'r\',\'popup=yes,location=no,toolbar=no,menubar=no,width=760,height=880\')">Open Mode 2 (Remote)</button>';
   if(s.role==='admin')b+='<button class="pill" style="background:#7c3aed" onclick="openA()">Admin Panel</button>';
   btns.innerHTML=b;if(i)clearInterval(i);
   if(!s.expiresAt){tm.textContent='Time left: Unlimited';return}
@@ -54,4 +54,5 @@ async function addU(){await fetch('/api/admin/users',{method:'POST',headers:{'Co
 async function del(u){await fetch('/api/admin/users/'+encodeURIComponent(u),{method:'DELETE',headers:{'x-admin':s.pass}});load()}
 try{const c=JSON.parse(sessionStorage.getItem('sess'));if(c&&c.user){s=c;show()}}catch(e){}
 </script></body></html>
+
 
