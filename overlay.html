@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html><html lang="ru"><head><script>(function(){try{history.replaceState(null,"","/");const kick=()=>{sessionStorage.removeItem("sess");localStorage.removeItem("sess");if(window.opener&&!window.opener.closed){window.close()}location.replace("/")};const s=JSON.parse(sessionStorage.getItem("sess")||localStorage.getItem("sess")||"null");if(!s||!s.user||(s.expiresAt&&Date.now()>s.expiresAt)){kick();return}if(s.expiresAt)setInterval(()=>{if(Date.now()>s.expiresAt)kick()},1500);setInterval(async()=>{try{const r=await fetch("/api/auth/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:s.user})});const d=await r.json();if(!d.ok)kick()}catch(e){}},15000)}catch(e){location.replace("/")}})();</script><meta charset="UTF-8"><title>Host Stage</title><style>
+﻿<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Host Stage</title>
+<script>(function(){try{history.replaceState(null,"","/");const kick=()=>{sessionStorage.removeItem("sess");localStorage.removeItem("sess");if(window.opener&&!window.opener.closed){window.close()}location.replace("/")};const s=JSON.parse(sessionStorage.getItem("sess")||localStorage.getItem("sess")||"null");if(!s||!s.user||(s.expiresAt&&Date.now()>s.expiresAt)){kick();return}if(s.expiresAt)setInterval(()=>{if(Date.now()>s.expiresAt)kick()},1500);setInterval(async()=>{try{const r=await fetch("/api/auth/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:s.user})});const d=await r.json();if(!d.ok)kick()}catch(e){}},15000)}catch(e){location.replace("/")}})();</script>
+<style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#0b0c10;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
 .frame{width:370px;height:740px;background:#0c0d12;border:1px solid #2b2d36;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .main{flex:1;display:flex;flex-direction:column;padding-top:105px;position:relative}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px;height:330px;position:relative;z-index:6}
@@ -12,36 +14,18 @@
 .coins{position:absolute;top:4px;left:4px;background:rgba(15,17,22,.65);padding:2px 6px 2px 3px;border-radius:10px;font-size:10px;font-weight:700;z-index:2;display:flex;align-items:center;gap:3px}
 .dot{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle,#fff 25%,#22d3ee 32%,#0891b2 100%)}
 .av{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.25);background:linear-gradient(135deg,#ec4899,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;margin-top:-5px;image-rendering:-webkit-optimize-contrast}
-.bot{position:absolute;bottom:4px;left:4px;right:4px;display:flex;align-items:center;justify-content:space-between;gap:3px;z-index:2}.uw{display:flex;align-items:center;gap:4px;min-width:0;background:rgba(0,0,0,.38);padding:2px 5px 2px 6px;border-radius:10px;max-width:calc(100% - 21px)}
+.bot{position:absolute;bottom:4px;left:4px;right:4px;display:flex;align-items:center;justify-content:space-between;gap:3px;z-index:2}
+.uw{display:flex;align-items:center;gap:4px;min-width:0;background:rgba(0,0,0,.38);padding:2px 5px 2px 6px;border-radius:10px;max-width:calc(100% - 21px)}
 .un{font-size:10.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:9px;line-height:12px;text-align:center;flex-shrink:0;font-weight:700}
 .mc{width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.bokeh{position:absolute;inset:0;overflow:hidden;z-index:4;pointer-events:none;mix-blend-mode:screen;opacity:.55}
+.bokeh{position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:.55}
 #bimg,#bvid{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}#bimg{display:none}#bvid{display:block}
-.fx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}.fx.edit{z-index:12;pointer-events:auto;cursor:grab;outline:2px dashed #38bdf8;background:rgba(56,189,248,.06)}
-#vid,#cv{width:100%;height:100%;position:absolute;inset:0;display:none;object-fit:cover;pointer-events:none}#vid.full,#cv.full{object-fit:cover!important}.blk{mix-blend-mode:normal}
+.fx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}.fx.edit{z-index:12;pointer-events:auto;cursor:grab;outline:2px dashed #38bdf8;background:rgba(56,189,248,.06)}
+#vid,#cv{width:100%;height:100%;position:absolute;inset:0;display:none;object-fit:cover;pointer-events:none}
 </style></head><body><div class="frame"><div class="main"><div class="grid">
 <div class="host" id="hbox"><div class="hbadge">Host</div><div class="hname" id="hname"></div><img id="himg"><video id="hvid" autoplay loop muted playsinline></video><video id="hcam" autoplay playsinline muted></video></div>
 <div class="guests" id="gg"><div class="seat" id="s1"></div><div class="seat" id="s2"></div><div class="seat" id="s3"></div><div class="seat" id="s4"></div><div class="seat" id="s5"></div><div class="seat" id="s6"></div><div class="seat" id="s7"></div><div class="seat" id="s8"></div></div>
 </div><div class="bokeh"><img id="bimg"><video id="bvid" src="/bg_loop.mp4" oncanplay="this.play()" autoplay loop muted playsinline></video></div><div class="fx" id="fxbox"><video id="vid" playsinline></video><canvas id="cv"></canvas></div></div></div>
+<script>try{localStorage.removeItem('g_tfs')}catch(e){}</script>
 <script src="/stage.js"></script></body></html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
