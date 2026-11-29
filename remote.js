@@ -4,9 +4,9 @@ let vids=[],selSlot=1,bgMode='black',edMode=0,autoTmr=null,w=null;
 (function conn(){w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);w.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.slots)renderSlots(m.slots)}catch(x){}};w.onclose=()=>setTimeout(conn,2000)})();
 function cmd(o){bc.postMessage(o);if(w&&w.readyState===1)w.send(JSON.stringify(o));fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(()=>{})}
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-async function loadVids(){try{vids=await(await fetch('/api/videos')).json();let mb=el('mp4List');if(!mb){mb=document.createElement('div');mb.id='mp4List';mb.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;width:100%';const g=el('giftGrid');if(g)g.parentNode.insertBefore(mb,g)}mb.innerHTML=vids.map(f=>'<button onclick="post(\'/api/gift\',{slotId:selSlot,giftName:\''+f.replace(/\.[^.]+$/,'')+'\',coins:29999,videoFile:\''+f+'\',bgMode,volume:100})" style="background:#162032;border:1px solid #2563eb;color:#93c5fd;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer">🎬 '+f+'</button>').join('')}catch(e){}}
+async function loadVids(){try{vids=await(await fetch('/api/videos')).json();let mb=el('mp4List');if(!mb){mb=document.createElement('div');mb.id='mp4List';mb.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;width:100%';const g=el('giftGrid');if(g)g.parentNode.insertBefore(mb,g)}mb.innerHTML=vids.map(f=>'<button onclick="post(\'/api/gift\',{slotId:(window.activeSlot||selSlot),giftName:\''+f.replace(/\.[^.]+$/,'')+'\',coins:29999,videoFile:\''+f+'\',bgMode,volume:100})" style="background:#162032;border:1px solid #2563eb;color:#93c5fd;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer">🎬 '+f+'</button>').join('')}catch(e){}}
 function pickVid(k){const lk=k.toLowerCase();return vids.find(f=>f.toLowerCase().startsWith(lk))||vids.find(f=>f.toLowerCase().includes(lk))||(lk==='lion2'?'Lion2.mp4':lk==='lion'?'Lion.mp4':'')}
-async function sendGift(g){const r=await(await post('/api/gift',{slotId:selSlot,giftName:g.n,coins:g.c,videoFile:pickVid(g.k),bgMode,volume:100})).json();if(r.slots)renderSlots(r.slots)}
+async function sendGift(g){const r=await(await post('/api/gift',{slotId:(window.activeSlot||selSlot),giftName:g.n,coins:g.c,videoFile:pickVid(g.k),bgMode,volume:100})).json();if(r.slots)renderSlots(r.slots)}
 function renderGifts(){let b=el('giftGrid');if(!b){b=document.createElement('div');b.id='giftGrid';b.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0';const p=el('donateBox')||document.querySelector('.wrap,.container,main')||document.body;p.appendChild(b)}b.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;width:100%';b.innerHTML=GIFTS.map((g,i)=>'<button onclick="sendGift(GIFTS['+i+'])" style="background:#1c1f2b;border:1px solid #2e3346;border-radius:8px;padding:8px 4px;color:#fff;cursor:pointer;font-size:11px"><div style="font-size:18px">'+g.e+'</div><b>'+g.n+'</b><div style="color:#38bdf8;font-size:10px">💎 '+g.c+'</div></button>').join('')}
 function renderSlots(a){let b=el('slotList');if(!b){b=document.createElement('div');b.id='slotList';b.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px';const p=el('donateBox')||document.querySelector('.wrap,.container,main')||document.body;p.appendChild(b)}b.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px;width:100%';b.innerHTML=a.map(s=>'<div style="background:#181b24;border:1px solid '+(selSlot===s.id?'#38bdf8':'#2a2e3d')+';border-radius:8px;padding:8px"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px"><b onclick="selSlot='+s.id+';refresh()" style="cursor:pointer">Seat #'+s.id+'</b><span style="color:#38bdf8">💎 '+(s.diamonds||0)+'</span></div><div style="display:flex;gap:4px"><input id="in'+s.id+'" value="'+(s.user?s.user.split(AT).join(''):'')+'" placeholder="@username" style="flex:1;min-width:0;background:#11131a;border:1px solid #2a2e3d;border-radius:6px;padding:5px;color:#fff;font-size:11px"><button onclick="seat('+s.id+')" style="background:#2563eb;border:none;color:#fff;border-radius:6px;padding:0 8px;cursor:pointer;font-size:11px">Add</button><button onclick="rst('+s.id+')" style="background:#7f1d1d;border:none;color:#fff;border-radius:6px;padding:0 7px;cursor:pointer;font-size:11px">✖</button></div></div>').join('')}
 async function seat(id){const r=await(await post('/api/slots/seat',{slotId:id,username:el('in'+id).value})).json();if(r.slots)renderSlots(r.slots)}
@@ -38,7 +38,20 @@ document.addEventListener('click',e=>{
     }
   }
 });
-
-
-
+document.addEventListener('click',e=>{
+  const card=e.target.closest('[id^="sc"],.scard');
+  if(!card||e.target.closest('button,input'))return;
+  const m=(card.id||card.textContent).match(/(\d+)/);
+  if(m){
+    const id=Number(m[1]);
+    if(id>=1&&id<=8){
+      if(typeof selSlot!=='undefined')selSlot=id;
+      if(typeof curSlot!=='undefined')curSlot=id;
+      window.activeSlot=id;
+      document.querySelectorAll('[id^="sc"],.scard').forEach(x=>{x.style.borderColor='';x.style.boxShadow='';x.classList.remove('active','sel')});
+      card.style.borderColor='#3b82f6';
+      card.style.boxShadow='0 0 12px rgba(59,130,246,.65)';
+    }
+  }
+});
 
