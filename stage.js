@@ -21,5 +21,42 @@ async function next(){if(busy||!q.length)return;busy=1;const g=q.shift();el('hbo
 function msg(m){if(!m)return;if(m.slots)draw(m.slots);if(m.type==='PLAY_GIFT'||m.type==='REAL_GIFT'){q.push(m);next()}if(m.type==='SET_HOST_IMG'){ls.removeItem('h_vid');try{ls.setItem('h_img',m.data)}catch(e){}setImg(m.data)}if(m.type==='SET_HOST_VID'){ls.removeItem('h_img');try{ls.setItem('h_vid',m.url)}catch(e){}setHvid(m.url)}if(m.type==='CLR_HOST_IMG'){ls.removeItem('h_img');ls.removeItem('h_vid');hideH()}if(m.type==='SET_BG_IMG'){ls.removeItem('b_vid');try{ls.setItem('b_img',m.data)}catch(e){}setBg(m.data)}if(m.type==='SET_BG_VID'){ls.removeItem('b_img');try{ls.setItem('b_vid',m.url)}catch(e){}setBvid(m.url)}if(m.type==='CLR_BG_IMG'){ls.removeItem('b_img');ls.removeItem('b_vid');el('bimg').removeAttribute('src');el('bimg').style.display='none';el('bvid').pause();el('bvid').removeAttribute('src');el('bvid').style.display='none'}if(m.type==='START_CAM')cam();if(m.type==='SND_ON')snd=1;if(m.type==='SET_TF'){tfs[curKey]=m.tf;applyTf()}if(m.type==='SET_EDIT')setEdit(m.on);if(m.type==='SET_HOST_NAME'&&el('hname')){const nm=(m.name||'').split(AT).join('').trim();el('hname').textContent=nm;try{ls.setItem('h_name',nm)}catch(e){}}if(m.type==='TOG_HNAME'&&el('hname'))el('hname').style.display=m.on?'block':'none'}
 const bc=new BroadcastChannel('tiktok_mode2_channel');bc.onmessage=e=>msg(e.data);
 (function ws(){const w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);w.onmessage=e=>{try{msg(JSON.parse(e.data))}catch(x){}};w.onclose=()=>setTimeout(ws,2000)})();
-(function(){const cv=document.getElementById('drops');if(!cv)return;const ctx=cv.getContext('2d');cv.width=370;cv.height=740;const ps=Array.from({length:38},()=>({x:Math.random()*370,y:Math.random()*740,r:1.5+Math.random()*4.5,vy:0.6+Math.random()*1.4,vx:(Math.random()-0.5)*0.3,a:0.25+Math.random()*0.5}));(function loop(){ctx.clearRect(0,0,370,740);for(const p of ps){p.y+=p.vy;p.x+=p.vx;if(p.y>750){p.y=-10;p.x=Math.random()*370}const g=ctx.createRadialGradient(p.x-p.r*0.3,p.y-p.r*0.3,0,p.x,p.y,p.r);g.addColorStop(0,'rgba(255,255,255,'+p.a+')');g.addColorStop(0.6,'rgba(186,230,253,'+(p.a*0.55)+')');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}requestAnimationFrame(loop)})()})();
+(function(){
+  const cv=document.getElementById('drops');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=370,H=740;cv.width=W;cv.height=H;
+  const tiny=Array.from({length:65},()=>({x:Math.random()*W,y:Math.random()*H,r:0.9+Math.random()*2.1,a:0.18+Math.random()*0.28}));
+  const runners=Array.from({length:9},()=>({x:15+Math.random()*(W-30),y:Math.random()*H,r:2.6+Math.random()*2.2,vy:0.25+Math.random()*0.55,trail:[]}));
+  function drawDrop(x,y,r,a){
+    ctx.save();
+    ctx.beginPath();ctx.ellipse(x,y+r*0.18,r*0.92,r*1.12,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(0,0,0,'+(a*0.35)+')';ctx.fill();
+    const g=ctx.createRadialGradient(x-r*0.25,y-r*0.3,r*0.1,x,y,r*1.15);
+    g.addColorStop(0,'rgba(255,255,255,'+(a*0.85)+')');
+    g.addColorStop(0.35,'rgba(220,242,255,'+(a*0.22)+')');
+    g.addColorStop(0.82,'rgba(180,220,245,'+(a*0.12)+')');
+    g.addColorStop(1,'rgba(255,255,255,'+(a*0.45)+')');
+    ctx.beginPath();ctx.ellipse(x,y,r*0.88,r*1.08,0,0,Math.PI*2);
+    ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,'+(a*0.4)+')';ctx.lineWidth=0.6;ctx.stroke();
+    ctx.beginPath();ctx.arc(x-r*0.28,y-r*0.32,r*0.24,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,'+(a*1.4)+')';ctx.fill();
+    ctx.restore();
+  }
+  (function loop(){
+    ctx.clearRect(0,0,W,H);
+    for(const d of tiny)drawDrop(d.x,d.y,d.r,d.a);
+    for(const p of runners){
+      if(Math.random()<0.03)p.vy=0.15+Math.random()*0.75;
+      p.y+=p.vy;p.x+=Math.sin(p.y*0.04)*0.12;
+      if(Math.random()<0.35)p.trail.push({x:p.x,y:p.y-p.r,r:p.r*0.32,a:0.22});
+      for(let i=p.trail.length-1;i>=0;i--){
+        const t=p.trail[i];t.a-=0.0025;
+        if(t.a<=0)p.trail.splice(i,1);else drawDrop(t.x,t.y,t.r,t.a);
+      }
+      drawDrop(p.x,p.y,p.r,0.42);
+      if(p.y>H+15){p.y=-15;p.x=15+Math.random()*(W-30);p.trail=[]}
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
 
