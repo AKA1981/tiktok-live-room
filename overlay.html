@@ -26,18 +26,8 @@
 </style></head><body><div class="frame"><div class="main"><div class="grid">
 <div class="host" id="hbox"><div class="hbadge">Host</div><div class="hname" id="hname"></div><img id="himg"><video id="hvid" autoplay loop muted playsinline></video><video id="hcam" autoplay playsinline muted></video></div>
 <div class="guests" id="gg"><div class="seat" id="s1"></div><div class="seat" id="s2"></div><div class="seat" id="s3"></div><div class="seat" id="s4"></div><div class="seat" id="s5"></div><div class="seat" id="s6"></div><div class="seat" id="s7"></div><div class="seat" id="s8"></div></div>
-</div><div class="bokeh"><img id="bimg"><video id="bvid" src="/bg_loop.mp4" oncanplay="this.play()" autoplay loop muted playsinline></video></div><div class="fx" id="fxbox"><video id="vid" playsinline></video><canvas id="cv"></canvas></div></div><canvas id="smoke-bg" style="position:absolute;top:435px;left:0;width:100%;height:305px;z-index:2;pointer-events:none;opacity:0.85;"></canvas></div>
+</div><div class="bokeh"><img id="bimg"><video id="bvid" src="/bg_loop.mp4" oncanplay="this.play()" autoplay loop muted playsinline></video></div><div class="fx" id="fxbox"><video id="vid" playsinline></video><canvas id="cv"></canvas></div><canvas id="fw-bg" style="position:absolute;top:0;left:0;width:100%;height:440px;z-index:4;pointer-events:none;opacity:1;filter:brightness(1.4) drop-shadow(0 0 6px rgba(255,255,255,0.8));"></canvas><video id="smoke-vid" src="/smoke_bg.mp4" autoplay loop muted playsinline style="position:absolute;top:435px;left:0;width:100%;height:305px;object-fit:cover;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:0.7;"></video></div></div>
 <script src="/stage.js"></script>
 <script>
-(()=>{const c=document.getElementById('smoke-bg'),x=c.getContext('2d'),w=c.width=370,h=c.height=305;
-const puf=document.createElement('canvas');puf.width=puf.height=128;const px=puf.getContext('2d');
-for(let i=0;i<18;i++){let a=i*0.35,r=14+Math.sin(i*1.7)*10,ox=64+Math.cos(a)*r,oy=64+Math.sin(a)*r,g=px.createRadialGradient(ox,oy,2,ox,oy,42);g.addColorStop(0,'rgba(255,255,255,0.09)');g.addColorStop(0.5,'rgba(200,220,255,0.04)');g.addColorStop(1,'rgba(255,255,255,0)');px.fillStyle=g;px.beginPath();px.arc(ox,oy,42,0,7);px.fill();}
-const cols=['rgba(59,130,246,','rgba(244,63,94,','rgba(180,210,255,'],pts=[];
-for(let i=0;i<45;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-0.5)*0.6,vy:-Math.random()*0.5-0.15,s:Math.random()*90+70,r:Math.random()*6.28,vr:(Math.random()-0.5)*0.015,a:Math.random(),c:cols[i%3]});
-(function loop(){x.clearRect(0,0,w,h);x.globalCompositeOperation='lighter';
-pts.forEach(p=>{p.x+=p.vx+Math.sin(p.y*0.02)*0.25;p.y+=p.vy;p.r+=p.vr;p.s+=0.15;p.a-=0.0025;
-if(p.a<=0||p.y<-80){p.x=Math.random()*w;p.y=h+40;p.s=Math.random()*70+50;p.a=0.85;}
-x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.sin(p.a*3.14)*0.55;
-x.shadowColor=p.c+'0.8)';x.shadowBlur=18;x.drawImage(puf,-p.s/2,-p.s/2,p.s,p.s);x.restore();});
-requestAnimationFrame(loop);})();})();
+(()=>{const c=document.getElementById('fw-bg'),x=c.getContext('2d');let w=c.width=c.offsetWidth,h=c.height=c.offsetHeight,p=[];onresize=()=>{w=c.width=c.offsetWidth;h=c.height=c.offsetHeight};setInterval(()=>{let cx=Math.random()*w,cy=Math.random()*h*0.8,col=`hsl(${Math.random()*360},100%,65%)`;for(let i=0;i<95;i++){let a=Math.random()*6.28,s=Math.random()*5.5+1.5;p.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,a:1,c:col})}},650);(function loop(){x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,0.12)';x.fillRect(0,0,w,h);x.globalCompositeOperation='lighter';p.forEach((o,i)=>{o.x+=o.vx;o.y+=o.vy;o.vy+=0.035;o.a-=0.012;x.fillStyle=o.c;x.globalAlpha=Math.max(0,o.a);x.beginPath();x.arc(o.x,o.y,3,0,7);x.fill();if(o.a<=0)p.splice(i,1)});requestAnimationFrame(loop)})()})();
 </script></body></html>
