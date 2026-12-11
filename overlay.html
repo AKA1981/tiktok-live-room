@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Host Stage</title>
 <script>(function(){try{history.replaceState(null,"","/");const kick=()=>{sessionStorage.removeItem("sess");localStorage.removeItem("sess");if(window.opener&&!window.opener.closed){window.close()}location.replace("/")};const s=JSON.parse(sessionStorage.getItem("sess")||localStorage.getItem("sess")||"null");if(!s||!s.user||(s.expiresAt&&Date.now()>s.expiresAt)){kick();return}if(s.expiresAt)setInterval(()=>{if(Date.now()>s.expiresAt)kick()},1500);setInterval(async()=>{try{const r=await fetch("/api/auth/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:s.user})});const d=await r.json();if(!d.ok)kick()}catch(e){}},15000)}catch(e){location.replace("/")}})();</script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}body{background:#000;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;height:100dvh;overflow:hidden}
-.frame{width:370px;height:740px;background:#000;border:1px solid #1a1a1e;display:flex;flex-direction:column;position:relative;overflow:hidden;transform-origin:center center}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}body{background:#000;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh;overflow:auto}
+.frame{width:370px;height:740px;background:#000;border:1px solid #1a1a1e;display:flex;flex-direction:column;position:relative;overflow:hidden;flex-shrink:0}
 .main{flex:1;display:flex;flex-direction:column;padding-top:105px;position:relative}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px;height:330px;position:relative;z-index:6}
 .host{background:#0d0d0f;border-radius:10px;position:relative;overflow:hidden;border:2px solid #38bdf8;box-shadow:0 0 12px rgba(56,189,248,.65);transition:.25s}.host.glow{border-color:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,.95),inset 0 0 14px rgba(56,189,248,.55)}
 .host img,.host video{width:100%;height:100%;object-fit:fill;position:absolute;inset:0;display:none;z-index:1}
@@ -36,8 +36,6 @@
 <script src="/stage.js"></script><script src="/smoke.js"></script>
 <script>
 (()=>{
-  const fit=()=>{const f=document.getElementById('frm');if(!f)return;const s=Math.min(window.innerWidth/370,window.innerHeight/740);f.style.transform='scale('+s+')';};
-  fit();window.addEventListener('resize',fit);
   let u=0;const unlock=()=>{if(u)return;u=1;const b=document.getElementById('snd-bar');if(b)b.style.opacity='0';try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const a=new AC();if(a.state==='suspended')a.resume();}}catch(e){}const v=document.getElementById('vid');if(v){v.muted=false;v.volume=1;const p=v.play();if(p&&p.catch)p.catch(()=>{});setTimeout(()=>{if(!v.src||v.src===location.href)v.pause();},50);}};
   ['touchstart','pointerdown','click'].forEach(e=>window.addEventListener(e,unlock,{passive:true}));
   const v=document.getElementById('vid');if(v)v.addEventListener('loadeddata',()=>{v.muted=false;v.volume=1;v.play().catch(()=>{});});
