@@ -1,58 +1,78 @@
-﻿<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Secure Access</title><style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{min-height:100vh;display:flex;justify-content:center;align-items:center;background:#12131a;color:#f3f4f6;text-align:center}
-.card{width:380px;background:#171921;border:1px solid #2a2e3d;border-radius:16px;padding:28px;box-shadow:0 20px 50px #000}
-input,select{width:100%;background:#11131a;border:1px solid #2a2e3d;border-radius:8px;padding:10px;color:#fff;margin:6px 0 12px}
-.btn{width:100%;padding:10px;border-radius:8px;border:1px solid #3b82f6;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}
-.pill{padding:10px 14px;border-radius:10px;border:1px solid #353b4d;background:#1f222e;color:#fff;cursor:pointer;margin:4px}
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Host Stage">
+<meta name="theme-color" content="#0d0f15">
+<link rel="manifest" href="/manifest.json">
+<title>Secure Access</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:center;background:radial-gradient(circle at 20% 20%,#16222a 0%,#0d0f15 55%,#090a0f 100%);color:#f3f4f6;padding:16px}
+.card{width:100%;max-width:380px;background:rgba(23,25,33,.92);border:1px solid #282c3a;border-radius:18px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.85);text-align:left}
+h2{font-size:24px;font-weight:700;letter-spacing:-.3px;color:#fff}
+.sub{font-size:13px;color:#9ca3af;margin:8px 0 20px;line-height:1.4}
+label{display:block;font-size:13px;font-weight:600;color:#e5e7eb;margin-bottom:6px}
+input,select{width:100%;background:#11131a;border:1px solid #2a2e3d;border-radius:10px;padding:12px;color:#fff;font-size:15px;margin-bottom:14px;outline:none}
+input:focus{border-color:#3b82f6}
+.btn{width:100%;padding:13px;border-radius:10px;border:1px solid rgba(96,165,250,.35);background:linear-gradient(90deg,#1d4ed8,#3b2f63);color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:4px}
+.pill{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #353b4d;background:#1f222e;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin:6px 0}
 table{width:100%;font-size:12px;margin-top:12px;border-collapse:collapse}
 th,td{padding:6px;border-bottom:1px solid #252836;text-align:left}
 </style></head><body>
 <div class="card" id="vL">
   <h2>Secure Access</h2>
-  <p style="font-size:12px;color:#9ca3af;margin:8px 0 14px">Enter credentials to unlock access</p>
-  <input id="u" placeholder="Username">
-  <input id="p" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
+  <p class="sub">Enter your assigned credentials to unlock host/remote access.</p>
+  <label>Username</label>
+  <input id="u" autocomplete="username">
+  <label>Password</label>
+  <input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
   <div id="err" style="color:#f87171;font-size:12px;margin-bottom:8px"></div>
   <button class="btn" onclick="login()">Log in</button>
 </div>
-<div class="card" id="vD" style="display:none;width:460px">
+<div class="card" id="vD" style="display:none;max-width:440px;text-align:center">
   <h2 id="wt">Welcome</h2>
   <div id="tm" style="color:#4ade80;font-size:12px;margin:8px 0 14px"></div>
-  <div id="btns"></div><br>
-  <button class="pill" onclick="logout()">Logout</button>
+  <div id="btns"></div>
+  <button class="pill" style="background:transparent;border-color:#2a2e3d;color:#9ca3af;margin-top:10px" onclick="logout()">Logout</button>
 </div>
-<div class="card" id="vA" style="display:none;width:640px;max-width:95vw">
+<div class="card" id="vA" style="display:none;max-width:640px">
   <h2>Admin Panel</h2>
-  <div style="display:flex;gap:6px;margin:10px 0">
-    <input id="cu" placeholder="User"><input id="cp" placeholder="Pass">
-    <select id="cd"><option value="30">30m</option><option value="1440">1d</option><option value="43200">30d</option><option value="0">∞</option></select>
-    <button class="btn" style="width:auto" onclick="addU()">Add</button>
+  <div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">
+    <input id="cu" placeholder="User" style="flex:1;min-width:90px"><input id="cp" placeholder="Pass" style="flex:1;min-width:90px">
+    <select id="cd" style="width:auto"><option value="30">30m</option><option value="1440">1d</option><option value="43200">30d</option><option value="0">∞</option></select>
+    <button class="btn" style="width:auto;padding:10px 16px;margin:0" onclick="addU()">Add</button>
   </div>
   <table><tbody id="tb"></tbody></table><br>
   <button class="pill" onclick="vA.style.display='none';vD.style.display='block'">Close</button>
 </div>
 <script>
 let s=null,i=null;
+const isMob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||window.navigator.standalone;
 async function login(){
-  const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.value,password:p.value})}),d=await r.json();
+  const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.value.trim(),password:p.value})}),d=await r.json();
   if(!d.ok){err.textContent=d.error||'Error';return}
-  s={...d,pass:p.value};sessionStorage.setItem('sess',JSON.stringify(s));show();
+  s={...d,pass:p.value};sessionStorage.setItem('sess',JSON.stringify(s));localStorage.setItem('sess',JSON.stringify(s));show();
+}
+function openHost(){
+  if(isMob)location.href='/overlay.html';
+  else window.open('/overlay.html','h','popup=yes,location=no,toolbar=no,menubar=no,resizable=1,width=390,height=780');
+}
+function openRem(){
+  if(isMob)location.href='/remote.html';
+  else window.open('/remote.html','r','popup=yes,location=no,toolbar=no,menubar=no,width=760,height=880');
 }
 function show(){
   vL.style.display='none';vD.style.display='block';wt.textContent='Welcome @'+s.user;
-  let b='<button class="pill" style="background:#2563eb" onclick="window.open(\'/overlay.html\',\'h\',\'popup=yes,location=no,toolbar=no,menubar=no,resizable=1,width=390,height=780\')">Open Mode 1 (Host)</button><button class="pill" onclick="window.open(\'/remote.html\',\'r\',\'popup=yes,location=no,toolbar=no,menubar=no,width=760,height=880\')">Open Mode 2 (Remote)</button>';
-  if(s.role==='admin')b+='<button class="pill" style="background:#7c3aed" onclick="openA()">Admin Panel</button>';
+  let b='<button class="pill" style="background:linear-gradient(90deg,#1d4ed8,#3b2f63);border-color:#3b82f6" onclick="openHost()">Open Mode 1 (Host)</button><button class="pill" onclick="openRem()">Open Mode 2 (Remote)</button>';
+  if(s.role==='admin')b+='<button class="pill" style="background:#5b21b6;border-color:#7c3aed" onclick="openA()">Admin Panel</button>';
   btns.innerHTML=b;if(i)clearInterval(i);
   if(!s.expiresAt){tm.textContent='Time left: Unlimited';return}
   i=setInterval(()=>{const l=Math.max(0,s.expiresAt-Date.now());if(l<=0){logout();return}tm.textContent='Time left: '+Math.floor(l/60000)+'m '+Math.floor((l%60000)/1000)+'s'},1000);
 }
-function logout(){if(i)clearInterval(i);sessionStorage.removeItem('sess');s=null;vD.style.display='none';vL.style.display='block'}
+function logout(){if(i)clearInterval(i);sessionStorage.removeItem('sess');localStorage.removeItem('sess');s=null;vD.style.display='none';vL.style.display='block'}
 async function openA(){vD.style.display='none';vA.style.display='block';load()}
 async function load(){const l=await(await fetch('/api/admin/users',{headers:{'x-admin':s.pass}})).json();tb.innerHTML=l.map(x=>'<tr><td>'+x.username+'</td><td>'+x.password+'</td><td>'+(x.durationMin?x.durationMin+'m':'∞')+'</td><td><button onclick="del(\''+x.username+'\')">✖</button></td></tr>').join('')}
 async function addU(){await fetch('/api/admin/users',{method:'POST',headers:{'Content-Type':'application/json','x-admin':s.pass},body:JSON.stringify({username:cu.value,password:cp.value,durationMin:cd.value,canMakeVideo:true})});cu.value='';cp.value='';load()}
 async function del(u){await fetch('/api/admin/users/'+encodeURIComponent(u),{method:'DELETE',headers:{'x-admin':s.pass}});load()}
-try{const c=JSON.parse(sessionStorage.getItem('sess'));if(c&&c.user){s=c;show()}}catch(e){}
+try{const c=JSON.parse(sessionStorage.getItem('sess')||localStorage.getItem('sess'));if(c&&c.user){sessionStorage.setItem('sess',JSON.stringify(c));s=c;show()}}catch(e){}
 </script></body></html>
-
-
