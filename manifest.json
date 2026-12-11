@@ -1,0 +1,8 @@
+{
+  "name": "Host Stage",
+  "short_name": "Host Stage",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0f15",
+  "theme_color": "#0d0f15"
+}
