@@ -1,8 +1,12 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Host Stage</title>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Host Stage</title>
 <script>(function(){try{history.replaceState(null,"","/");const kick=()=>{sessionStorage.removeItem("sess");localStorage.removeItem("sess");if(window.opener&&!window.opener.closed){window.close()}location.replace("/")};const s=JSON.parse(sessionStorage.getItem("sess")||localStorage.getItem("sess")||"null");if(!s||!s.user||(s.expiresAt&&Date.now()>s.expiresAt)){kick();return}if(s.expiresAt)setInterval(()=>{if(Date.now()>s.expiresAt)kick()},1500);setInterval(async()=>{try{const r=await fetch("/api/auth/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:s.user})});const d=await r.json();if(!d.ok)kick()}catch(e){}},15000)}catch(e){location.replace("/")}})();</script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#000000;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
-.frame{width:370px;height:740px;background:#000000;border:1px solid #1a1a1e;display:flex;flex-direction:column;position:relative;overflow:hidden}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}body{background:#000;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;height:100dvh;overflow:hidden}
+.frame{width:370px;height:740px;background:#000;border:1px solid #1a1a1e;display:flex;flex-direction:column;position:relative;overflow:hidden;transform-origin:center center}
 .main{flex:1;display:flex;flex-direction:column;padding-top:105px;position:relative}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px;height:330px;position:relative;z-index:6}
 .host{background:#0d0d0f;border-radius:10px;position:relative;overflow:hidden;border:2px solid #38bdf8;box-shadow:0 0 12px rgba(56,189,248,.65);transition:.25s}.host.glow{border-color:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,.95),inset 0 0 14px rgba(56,189,248,.55)}
 .host img,.host video{width:100%;height:100%;object-fit:fill;position:absolute;inset:0;display:none;z-index:1}
@@ -23,73 +27,20 @@
 #bimg,#bvid{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}#bimg{display:none}#bvid{display:block}
 .fx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}.fx.edit{z-index:12;pointer-events:auto;cursor:grab;outline:2px dashed #38bdf8;background:rgba(56,189,248,.06)}
 #vid,#cv{width:100%;height:100%;position:absolute;inset:0;display:none;object-fit:cover;pointer-events:none}
-</style></head><body><div class="frame"><div class="main"><div class="grid">
+#snd-bar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(37,99,235,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.7);pointer-events:none;transition:.3s}
+</style></head><body><div class="frame" id="frm"><div class="main"><div class="grid">
 <div class="host" id="hbox"><div class="hbadge">Host</div><div class="hname" id="hname"></div><img id="himg"><video id="hvid" autoplay loop muted playsinline></video><video id="hcam" autoplay playsinline muted></video></div>
 <div class="guests" id="gg"><div class="seat" id="s1"></div><div class="seat" id="s2"></div><div class="seat" id="s3"></div><div class="seat" id="s4"></div><div class="seat" id="s5"></div><div class="seat" id="s6"></div><div class="seat" id="s7"></div><div class="seat" id="s8"></div></div>
 </div><div class="bokeh"><img id="bimg"><video id="bvid" src="/bg_loop.mp4" oncanplay="this.play()" autoplay loop muted playsinline></video></div><div class="fx" id="fxbox"><video id="vid" playsinline></video><canvas id="cv"></canvas></div><canvas id="fw-bg" style="position:absolute;top:0;left:0;width:100%;height:440px;z-index:4;pointer-events:none;opacity:1;filter:brightness(1.4) drop-shadow(0 0 6px rgba(255,255,255,0.8));"></canvas><video id="smoke-vid" src="/smoke_bg.mp4" oncanplay="this.play()" autoplay loop muted playsinline style="position:absolute;top:435px;left:0;width:100%;height:305px;object-fit:cover;z-index:4;pointer-events:none;mix-blend-mode:screen;opacity:0.65;"></video><canvas id="fire" style="position:absolute;top:435px;left:0;width:100%;height:305px;z-index:5;pointer-events:none;mix-blend-mode:screen;opacity:1;"></canvas></div></div>
-<script src="/stage.js"></script>
+<div id="snd-bar">🔊 Коснитесь экрана для звука</div>
+<script src="/stage.js"></script><script src="/smoke.js"></script>
 <script>
-(()=>{const c=document.getElementById('fw-bg'),x=c.getContext('2d');let w=c.width=c.offsetWidth,h=c.height=c.offsetHeight,p=[];onresize=()=>{w=c.width=c.offsetWidth;h=c.height=c.offsetHeight};setInterval(()=>{let cx=Math.random()*w,cy=Math.random()*h*0.8,col=`hsl(${Math.random()*360},100%,65%)`;for(let i=0;i<95;i++){let a=Math.random()*6.28,s=Math.random()*5.5+1.5;p.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,a:1,c:col})}},650);(function loop(){x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,0.12)';x.fillRect(0,0,w,h);x.globalCompositeOperation='lighter';p.forEach((o,i)=>{o.x+=o.vx;o.y+=o.vy;o.vy+=0.035;o.a-=0.012;x.fillStyle=o.c;x.globalAlpha=Math.max(0,o.a);x.beginPath();x.arc(o.x,o.y,3,0,7);x.fill();if(o.a<=0)p.splice(i,1)});requestAnimationFrame(loop)})()})();
 (()=>{
-  const c=document.getElementById('fire');
-  if(!c)return;
-  const ctx=c.getContext('2d');
-  const W=370,H=305;
-  c.width=W;c.height=H;
-
-  const p=new Uint8Array(512);
-  for(let i=0;i<256;i++)p[i]=i;
-  for(let i=255;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]];}
-  for(let i=0;i<256;i++)p[i+256]=p[i];
-
-  const fade=t=>t*t*t*(t*(t*6-15)+10);
-  const lerp=(t,a,b)=>a+t*(b-a);
-  const grad=(h,x,y,z)=>{const u=h<8?x:y,v=h<4?y:h===12||h===14?x:z;return((h&1)===0?u:-u)+((h&2)===0?v:-v)};
-  function noise(x,y,z){
-    const X=Math.floor(x)&255,Y=Math.floor(y)&255,Z=Math.floor(z)&255;
-    x-=Math.floor(x);y-=Math.floor(y);z-=Math.floor(z);
-    const u=fade(x),v=fade(y),w=fade(z);
-    const A=p[X]+Y,AA=p[A]+Z,AB=p[A+1]+Z,B=p[X+1]+Y,BA=p[B]+Z,BB=p[B+1]+Z;
-    return lerp(w,lerp(v,lerp(u,grad(p[AA],x,y,z),grad(p[BA],x-1,y,z)),lerp(u,grad(p[AB],x,y-1,z),grad(p[BB],x-1,y-1,z))),
-                 lerp(v,lerp(u,grad(p[AA+1],x,y,z-1),grad(p[BA+1],x-1,y,z-1)),lerp(u,grad(p[AB+1],x,y-1,z-1),grad(p[BB+1],x-1,y-1,z-1))));
-  }
-  function fbm(x,y,z){
-    let v=0,a=.5;
-    for(let i=0;i<5;i++){v+=a*noise(x,y,z);x*=2.12;y*=2.12;a*=.48;}
-    return v;
-  }
-
-  const off=document.createElement('canvas');
-  const sW=185,sH=152;
-  off.width=sW;off.height=sH;
-  const octx=off.getContext('2d');
-  const img=octx.createImageData(sW,sH);
-  let t=0;
-
-  (function loop(){
-    t+=0.008;
-    const d=img.data;
-    for(let y=0;y<sH;y++){
-      const ny=y/sH;
-      const vMask=Math.pow(ny,1.15);
-      for(let x=0;x<sW;x++){
-        const nx=x/sW;
-        const w1=fbm(nx*2.2+t*0.5,ny*2.2-t*0.25,t*0.3);
-        const w2=fbm(nx*4.1-w1*1.3+t*0.35,ny*3.6+w1*0.9,t*0.25);
-        let n=fbm(nx*3.5+w2*1.4+t*0.4,ny*3.1-t*0.2,t*0.3)+0.55;
-        n=Math.max(0,Math.min(1,(n-0.25)*2.1));
-        const density=n*vMask;
-        const idx=(y*sW+x)*4;
-        d[idx]=Math.min(255,50+density*205);
-        d[idx+1]=Math.min(255,80+density*175);
-        d[idx+2]=Math.min(255,140+density*115);
-        d[idx+3]=Math.min(230,density*220);
-      }
-    }
-    octx.putImageData(img,0,0);
-    ctx.clearRect(0,0,W,H);
-    ctx.drawImage(off,0,0,W,H);
-    requestAnimationFrame(loop);
-  })();
+  const fit=()=>{const f=document.getElementById('frm');if(!f)return;const s=Math.min(window.innerWidth/370,window.innerHeight/740);f.style.transform='scale('+s+')';};
+  fit();window.addEventListener('resize',fit);
+  let u=0;const unlock=()=>{if(u)return;u=1;const b=document.getElementById('snd-bar');if(b)b.style.opacity='0';try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const a=new AC();if(a.state==='suspended')a.resume();}}catch(e){}const v=document.getElementById('vid');if(v){v.muted=false;v.volume=1;const p=v.play();if(p&&p.catch)p.catch(()=>{});setTimeout(()=>{if(!v.src||v.src===location.href)v.pause();},50);}};
+  ['touchstart','pointerdown','click'].forEach(e=>window.addEventListener(e,unlock,{passive:true}));
+  const v=document.getElementById('vid');if(v)v.addEventListener('loadeddata',()=>{v.muted=false;v.volume=1;v.play().catch(()=>{});});
 })();
+(()=>{const c=document.getElementById('fw-bg'),x=c.getContext('2d');let w=c.width=c.offsetWidth,h=c.height=c.offsetHeight,p=[];onresize=()=>{w=c.width=c.offsetWidth;h=c.height=c.offsetHeight};setInterval(()=>{let cx=Math.random()*w,cy=Math.random()*h*0.8,col=`hsl(${Math.random()*360},100%,65%)`;for(let i=0;i<95;i++){let a=Math.random()*6.28,s=Math.random()*5.5+1.5;p.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,a:1,c:col})}},650);(function loop(){x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,0.12)';x.fillRect(0,0,w,h);x.globalCompositeOperation='lighter';p.forEach((o,i)=>{o.x+=o.vx;o.y+=o.vy;o.vy+=0.035;o.a-=0.012;x.fillStyle=o.c;x.globalAlpha=Math.max(0,o.a);x.beginPath();x.arc(o.x,o.y,3,0,7);x.fill();if(o.a<=0)p.splice(i,1)});requestAnimationFrame(loop)})()})();
 </script></body></html>
